@@ -2804,7 +2804,7 @@ DialogView {
                             checked: Chiaki.settings.xboxHaptics
                             onToggled: Chiaki.settings.xboxHaptics = checked
                             ToolTip.visible: hovered || activeFocus
-                            ToolTip.text: qsTr("Use with Xbox controllers via PadForge. Leave off for a physical DualSense.")
+                            ToolTip.text: qsTr("Enabled by default for Xbox controllers via PadForge. Turn off for a physical DualSense.")
                         }
                         RowLayout {
                             spacing: 10
