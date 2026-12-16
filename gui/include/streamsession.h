@@ -30,6 +30,7 @@
 #include "exception.h"
 #include "sessionlog.h"
 #include "controllermanager.h"
+#include "xboxhaptics.h"
 #include "settings.h"
 
 #include <QObject>
@@ -282,6 +283,8 @@ class StreamSession : public QObject
 		// A connected controller restarts the retries; older ones stop
 		quint64 haptics_retry_generation = 0;
 		size_t haptics_retry_attempt = 0;
+		QAtomicInteger<int> xbox_haptics_enabled{0};
+		XboxHaptics xbox_haptics;
 		SDL_AudioCVT haptics_cvt;
 		uint8_t *haptics_resampler_buf;
 		MicBuf mic_buf;
@@ -354,6 +357,7 @@ class StreamSession : public QObject
 		int GetFramesLost()		{ return frames_lost; }
 		bool GetMuted()	{ return muted; }
 		void SetMuted(bool enable)	{ if (enable != muted) ToggleMute(); }
+		void SetXboxHaptics(bool enabled) { xbox_haptics_enabled.storeRelaxed(enabled); }
 		void SetAudioVolume(int volume) { audio_volume = volume; }
 		bool GetCantDisplay()	{ return cant_display; }
 		ChiakiErrorCode ConnectPsnConnection(QString duid, bool ps5);

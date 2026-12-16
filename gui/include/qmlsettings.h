@@ -32,6 +32,7 @@ class QmlSettings : public QObject
 #endif
     Q_PROPERTY(bool showStreamStats READ showStreamStats WRITE setShowStreamStats NOTIFY showStreamStatsChanged)
     Q_PROPERTY(bool streamerMode READ streamerMode WRITE setStreamerMode NOTIFY streamerModeChanged)
+    Q_PROPERTY(bool xboxHaptics READ xboxHaptics WRITE setXboxHaptics NOTIFY xboxHapticsChanged)
     Q_PROPERTY(float hapticOverride READ hapticOverride WRITE setHapticOverride NOTIFY hapticOverrideChanged)
     Q_PROPERTY(int displayTargetContrast READ displayTargetContrast WRITE setDisplayTargetContrast NOTIFY displayTargetContrastChanged)
     Q_PROPERTY(int displayTargetPeak READ displayTargetPeak WRITE setDisplayTargetPeak NOTIFY displayTargetPeakChanged)
@@ -253,6 +254,8 @@ public:
     bool hideCursor() const;
     void setHideCursor(bool enabled);
 
+    bool xboxHaptics() const;
+    void setXboxHaptics(bool enabled);
     float hapticOverride() const;
     void setHapticOverride(float override);
 
@@ -638,6 +641,7 @@ signals:
     void remotePlayAskChanged();
     void addSteamShortcutAskChanged();
     void hideCursorChanged();
+    void xboxHapticsChanged();
     void hapticOverrideChanged();
     void audioVideoDisabledChanged();
     void showStreamStatsChanged();

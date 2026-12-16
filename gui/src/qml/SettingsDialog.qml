@@ -2798,6 +2798,14 @@ DialogView {
                                 text: qsTr("(Normal)")
                             }
                         }
+                        C.CheckBox {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: qsTr("Xbox haptic separation (virtual DualSense)")
+                            checked: Chiaki.settings.xboxHaptics
+                            onToggled: Chiaki.settings.xboxHaptics = checked
+                            ToolTip.visible: hovered || activeFocus
+                            ToolTip.text: qsTr("Use with Xbox controllers via PadForge. Leave off for a physical DualSense.")
+                        }
                         RowLayout {
                             spacing: 10
                             Layout.alignment: Qt.AlignHCenter

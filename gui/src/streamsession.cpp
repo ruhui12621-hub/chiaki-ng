@@ -2360,6 +2360,9 @@ void StreamSession::PushHapticsFrame(uint8_t *buf, size_t buf_size)
 			(*reinterpret_cast<int16_t *>(haptics_resampler_buf + (i * 2) + 6)) = amplituder;
 		}
 	}
+	const bool separate = xbox_haptics_enabled.loadRelaxed();
+	xbox_haptics.Process(cvt.buf, cvt.len, separate ? chiaki_time_now_monotonic_ms() : 0, separate);
+
 	// Resample to 48kHZ
 	if (SDL_ConvertAudio(&cvt) != 0)
 	{

@@ -302,6 +302,8 @@ class Settings : public QObject
 		bool GetIDROnFECFailureEnabled() const	   { return settings.value("settings/idr_on_fec_failure", false).toBool(); }
 		void SetIDROnFECFailureEnabled(bool enabled) { settings.setValue("settings/idr_on_fec_failure", enabled); }
 
+		bool GetXboxHaptics() const { return settings.value("settings/xbox_haptics", false).toBool(); }
+		void SetXboxHaptics(bool enabled) { settings.setValue("settings/xbox_haptics", enabled); }
 		float GetHapticOverride() const 			{ return settings.value("settings/haptic_override", 1.0).toFloat(); }
 		void SetHapticOverride(float override)	{ settings.setValue("settings/haptic_override", override); }
 

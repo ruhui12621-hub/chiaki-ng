@@ -1120,6 +1120,11 @@ void QmlBackend::createSession(const StreamSessionConnectInfo &connect_info)
         return;
     }
 
+    session->SetXboxHaptics(settings_qml->xboxHaptics());
+    connect(settings_qml, &QmlSettings::xboxHapticsChanged, session, [settings = settings_qml, stream = session]() {
+        stream->SetXboxHaptics(settings->xboxHaptics());
+    });
+
     connect(session, &StreamSession::FfmpegFrameAvailable, frame_thread->parent(), [this, use_opengl_renderer]() {
         ChiakiFfmpegDecoder *decoder = session->GetFfmpegDecoder();
         if (!decoder) {

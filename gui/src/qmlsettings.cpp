@@ -122,6 +122,19 @@ void QmlSettings::setStreamerMode(bool enabled)
     emit streamerModeChanged();
 }
 
+bool QmlSettings::xboxHaptics() const
+{
+    return settings->GetXboxHaptics();
+}
+
+void QmlSettings::setXboxHaptics(bool enabled)
+{
+    if(enabled == xboxHaptics())
+        return;
+    settings->SetXboxHaptics(enabled);
+    emit xboxHapticsChanged();
+}
+
 float QmlSettings::hapticOverride() const
 {
     return settings->GetHapticOverride();
@@ -1893,6 +1906,7 @@ void QmlSettings::refreshAllKeys()
     emit logSanitizeChanged();
     emit vSyncEnabledChanged();
     emit hapticOverrideChanged();
+    emit xboxHapticsChanged();
     emit rumbleHapticsIntensityChanged();
     emit buttonsByPositionChanged();
     emit allowJoystickBackgroundEventsChanged();
