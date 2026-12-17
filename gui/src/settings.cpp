@@ -130,7 +130,7 @@ static void InitializePlaceboSettings(QSettings *settings)
 		return;
 	settings->beginGroup("placebo_settings");
 	settings->setValue("version", "0");
-	settings->setValue("upscaler", "ewa_lanczos");
+	settings->setValue("upscaler", "fsr");
 	settings->setValue("deinterlace", "no");
 	settings->setValue("deinterlace_preset", "default");
 	settings->setValue("deinterlace_algo", "yadif");
@@ -686,7 +686,7 @@ static const QMap<PlaceboPreset, QString> placebo_preset_values = {
 	{ PlaceboPreset::Custom, "custom" }
 };
 
-static const PlaceboPreset placebo_preset_default = PlaceboPreset::HighQuality;
+static const PlaceboPreset placebo_preset_default = PlaceboPreset::Custom;
 
 PlaceboPreset Settings::GetPlaceboPreset() const
 {
@@ -1232,7 +1232,7 @@ static const QMap<PlaceboUpscaler, QString> placebo_upscaler_values = {
 	{ PlaceboUpscaler::FSRCNNX16, "fsrcnnx_x2_16_0_4_1" },
 };
 
-static const PlaceboUpscaler placebo_upscaler_default = PlaceboUpscaler::EwaLanczosSharp;
+static const PlaceboUpscaler placebo_upscaler_default = PlaceboUpscaler::FSR;
 
 PlaceboUpscaler Settings::GetPlaceboUpscaler() const
 {
