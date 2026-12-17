@@ -565,7 +565,10 @@ unsigned int Settings::GetBitrateRemotePS4() const
 
 unsigned int Settings::GetBitrateLocalPS5() const
 {
-	return settings.value("settings/bitrate_local_ps5", 0).toUInt();
+	const unsigned int bitrate = settings.value("settings/bitrate_local_ps5", 0).toUInt();
+	if(!bitrate && GetResolutionLocalPS5() == CHIAKI_VIDEO_RESOLUTION_PRESET_1080p)
+		return 50000; // kbps
+	return bitrate;
 }
 
 unsigned int Settings::GetBitrateRemotePS5() const
