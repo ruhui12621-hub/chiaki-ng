@@ -31,21 +31,41 @@ class XboxHaptics
 		masks[next_mask] = active;
 		next_mask = (next_mask + 1) % 4;
 		const uint32_t combined = masks[0] | masks[1] | masks[2] | masks[3];
-		if(phase >= 0 && combined && !(combined & ~Pattern(phase)))
-			return;
-
-		phase = -1;
-		ready = false;
-		// Require four active frames and an exact match before changing output.
-		if(!masks[0] || !masks[1] || !masks[2] || !masks[3])
-			return;
-		for(int offset = 0; offset < 32; offset += 2)
+		// Silence still advances the cursor. Keep the validated alignment,
+		// but never carry a partial output block across a silent interval.
+		if(!combined)
 		{
-			if(combined == Pattern(offset))
+			ready = false;
+			return;
+		}
+
+		const bool complete = masks[0] && masks[1] && masks[2] && masks[3];
+		int candidate = -1;
+		if(complete)
+		{
+			for(int offset = 0; offset < 32; offset += 2)
 			{
-				phase = offset;
-				return;
+				const uint32_t full = Pattern(offset);
+				const uint32_t right = uint32_t{1} << ((offset + 16) % 32);
+				const uint32_t left = full ^ right;
+				// A single side can repeat indefinitely. Require the same
+				// isolated slot or the entire left span in all four packets.
+				if(combined == full ||
+					((combined == right || combined == left) &&
+					masks[0] == combined && masks[1] == combined &&
+					masks[2] == combined && masks[3] == combined))
+				{
+					candidate = offset;
+					break;
+				}
 			}
+		}
+		if(candidate < 0 && phase >= 0 && !(combined & ~Pattern(phase)))
+			return;
+		if(phase != candidate)
+		{
+			phase = candidate;
+			ready = false;
 		}
 	}
 

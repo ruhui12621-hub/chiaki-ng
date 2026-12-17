@@ -2,7 +2,7 @@
 
 In Gran Turismo 7, hitting a kerb with only the left wheels can make both Xbox motors rumble, making left and right kerbs hard to tell apart. This happens when chiaki-ng reads adjacent samples from the same side as a left/right pair.
 
-This fork checks for a repeating block of 17 active sample positions followed by 15 silent ones. Once the pattern is confirmed across four frames, chiaki-ng sends the first 16 samples to the left channel and holds the 17th on the right for the same duration. This runs before resampling and leaves unmatched input unchanged.
+This fork checks for a repeating block of 17 active sample positions followed by 15 silent ones. Once the pattern is confirmed across four frames, chiaki-ng sends the first 16 samples to the left channel and holds the 17th on the right for the same duration. The alignment survives silent frames. Four consecutive packets with the same isolated right slot or full left span can also establish alignment without a two-sided effect. Processing happens before resampling.
 
 **Xbox haptic separation (virtual DualSense)** is on by default unless you previously switched it off. Turn it off in Settings when using a physical DualSense.
 
