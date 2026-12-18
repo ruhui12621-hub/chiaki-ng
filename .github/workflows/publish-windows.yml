@@ -53,6 +53,9 @@ jobs:
           unzip -p "$base-portable.zip" chiaki-ng-Win/COPYING > binary-license
           unzip -p "$src" COPYING | cmp binary-license -
           unzip -p "$src" SOURCE.txt | grep -F "$src"
+          unzip -p "$src" MSYS2-packages.txt | grep -oE '[^/ ]+\.src\.tar\.zst$' | sort -u > expected-sources
+          unzip -Z1 "$src" | grep -E '\.src\.tar\.zst$' | sort -u > packaged-sources
+          diff -u expected-sources packaged-sources
           unzip -p "$base-portable.zip" chiaki-ng-Win/SOURCE.txt | grep -F "$src"
           echo "SOURCE_ZIP=$src" >> "$GITHUB_ENV"
           unzip -p "$base-portable.zip" chiaki-ng-Win/qt.conf | tr -d '\r' | grep -Fx 'QmlImports=qml'

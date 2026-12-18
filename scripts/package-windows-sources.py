@@ -25,7 +25,7 @@ def git(path, *args):
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text + "\n", encoding="utf-8")
+    path.write_bytes((text + "\n").encode("utf-8"))
 
 
 def notices(root, name):
@@ -80,17 +80,17 @@ def fields(path):
 
 
 def fetch_recipe(url):
-    # Keep the exact packaging recipe and patches whenever mirrored. Some
-    # mirrors prune older packages or also bundle large upstream tarballs.
+    # Include the exact MSYS2 package sources and downstream patches,
+    # even when the archive also contains the full upstream source.
     name = url.rsplit("/", 1)[1]
     if not re.fullmatch(r"[A-Za-z0-9._+~-]+", name):
         raise ValueError(name)
     dest = SOURCE / name
-    result = subprocess.run(["curl", "-fsSL", "--max-time", "25", "--max-filesize",
-                             "8388608", "-o", str(dest), url])
-    if result.returncode:
-        dest.unlink(missing_ok=True)
-        print(f"::warning::See package source link for {name}", flush=True)
+    subprocess.run(["curl", "-fsSL", "--retry", "4", "--max-time", "300",
+                    "-o", str(dest), url], check=True)
+    with dest.open("rb") as source:
+        if source.read(4) != bytes.fromhex("28 b5 2f fd"):
+            raise RuntimeError(f"Invalid source archive: {name}")
 
 
 def msys_packages(prefix, database):
@@ -127,6 +127,8 @@ def msys_packages(prefix, database):
         raise RuntimeError(f"Unidentified DLLs: {sorted(unknown)}")
     # Some split packages install notices under a sibling package's name.
     shutil.copytree(prefix / "share/licenses", LICENSES / "MSYS2")
+    if not recipes:
+        raise RuntimeError("No MSYS2 source packages found")
     write(SOURCE / "MSYS2-packages.txt", "\n".join(records))
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(fetch_recipe, sorted(recipes)))
@@ -188,6 +190,9 @@ The archive contains separate source tarballs. For a local source tree,
 extract chiaki-ng.tar.gz, then extract the five Windows submodules
 (cpp-steam-tools, curl, nanopb, jerasure, gf-complete) into chiaki-ng/third-party/.
 Use the included dependency sources and MSYS2 package versions for this build.
+The .src.tar.zst files include MSYS2 packages and downstream patches.
+Use tar --zstd -xf on each package and follow its PKGBUILD.
+SHA256SUMS in the source ZIP lists the included files.
 
 """ + "\n".join(manifest))
     write(DIST / "THIRD-PARTY-NOTICES.txt", """Third-party software in the Windows build
