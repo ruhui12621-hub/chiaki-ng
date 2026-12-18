@@ -2800,11 +2800,11 @@ DialogView {
                         }
                         C.CheckBox {
                             Layout.alignment: Qt.AlignHCenter
-                            text: qsTr("Xbox haptic separation (virtual DualSense)")
+                            text: qsTr("Remote Play Haptics Decoding Fix")
                             checked: Chiaki.settings.xboxHaptics
                             onToggled: Chiaki.settings.xboxHaptics = checked
                             ToolTip.visible: hovered || activeFocus
-                            ToolTip.text: qsTr("Enabled by default for Xbox controllers via PadForge. Turn off for a physical DualSense.")
+                            ToolTip.text: qsTr("Corrects left/right separation for recognized PS5 haptic patterns.\nWorks with physical and virtual DualSense devices. Disable to use standard decoding.")
                         }
                         RowLayout {
                             spacing: 10

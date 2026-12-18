@@ -7,8 +7,8 @@
 #include <cstdint>
 #include <cstring>
 
-// Optional channel separation for Xbox rumble adapters using a virtual
-// DualSense. Only the rear pair of the four-channel S16 buffer is touched.
+// Optional Remote Play haptics correction for physical and virtual DualSense
+// devices. Only the rear pair of the four-channel S16 buffer is touched.
 class XboxHaptics
 {
 	uint32_t masks[4] = {};
