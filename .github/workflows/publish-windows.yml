@@ -41,7 +41,20 @@ jobs:
           base=chiaki-ng-win_x64-MSYS2-Release
           gh run download "$id" -n "$base-portable.zip" -D portable
           mv portable/*-"$sha".zip "$base-portable.zip"
+          gh run download "$id" -n windows-source -D source
+          src="chiaki-ng-windows-source-$sha.zip"
+          mv "source/$src" .
+          unzip -tq "$src"
           unzip -tq "$base-portable.zip"
+          for entry in COPYING MODIFICATIONS.txt THIRD-PARTY-NOTICES.txt SOURCE.txt LICENSES/AGPL-3.0-only-OpenSSL.txt; do
+            unzip -p "$base-portable.zip" "chiaki-ng-Win/$entry" > check.txt
+            test -s check.txt
+          done
+          unzip -p "$base-portable.zip" chiaki-ng-Win/COPYING > binary-license
+          unzip -p "$src" COPYING | cmp binary-license -
+          unzip -p "$src" SOURCE.txt | grep -F "$src"
+          unzip -p "$base-portable.zip" chiaki-ng-Win/SOURCE.txt | grep -F "$src"
+          echo "SOURCE_ZIP=$src" >> "$GITHUB_ENV"
           unzip -p "$base-portable.zip" chiaki-ng-Win/qt.conf | tr -d '\r' | grep -Fx 'QmlImports=qml'
           echo "SHA=$sha" >> "$GITHUB_ENV"
           echo "BUILD_ID=$id" >> "$GITHUB_ENV"
@@ -51,9 +64,14 @@ jobs:
         run: |
           set -euo pipefail
           title="chiaki-ng Windows x64 (latest)"
-          notes="Windows x64 · [Build $BUILD_ID](https://github.com/$GH_REPO/actions/runs/$BUILD_ID) · [${SHA:0:7}](https://github.com/$GH_REPO/commit/$SHA)"
+          notes="Unofficial fork by ruhui12621-hub · Windows x64 · [Build $BUILD_ID](https://github.com/$GH_REPO/actions/runs/$BUILD_ID) · [${SHA:0:7}](https://github.com/$GH_REPO/commit/$SHA)
+
+          [Download matching source ZIP](https://github.com/$GH_REPO/releases/download/latest/$SOURCE_ZIP) · [Dated modifications](https://github.com/$GH_REPO/blob/$SHA/MODIFICATIONS.txt)
+          [GNU AGPL v3 with OpenSSL permission](https://github.com/$GH_REPO/blob/$SHA/COPYING). No warranty. See THIRD-PARTY-NOTICES.txt in the portable ZIP for dependency licenses and sources."
           file=chiaki-ng-win_x64-MSYS2-Release-portable.zip
           if gh release view latest >/dev/null 2>&1; then
+            # Publish matching sources before replacing the executable. Keep previous source links valid.
+            gh release upload latest "$SOURCE_ZIP" --clobber
             gh release upload latest "$file" --clobber
             current=$(gh api "repos/$GH_REPO/git/ref/tags/latest" --jq .object.sha)
             if [[ "$current" != "$SHA" ]]; then
@@ -61,7 +79,7 @@ jobs:
             fi
             gh release edit latest --title "$title" --notes "$notes" --latest
           else
-            gh release create latest "$file" --target "$SHA" --title "$title" --notes "$notes" --latest
+            gh release create latest "$SOURCE_ZIP" "$file" --target "$SHA" --title "$title" --notes "$notes" --latest
           fi
           # Updating a release leaves unrelated assets in place. Remove only the legacy installer.
           legacy=chiaki-ng-win_x64-MSYS2-Release-installer.exe
@@ -69,4 +87,4 @@ jobs:
           if grep -Fxq "$legacy" <<< "$assets"; then
             gh release delete-asset latest "$legacy" --yes
           fi
-          sha256sum "$file" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$file" "$SOURCE_ZIP" >> "$GITHUB_STEP_SUMMARY"

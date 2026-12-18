@@ -3144,17 +3144,16 @@ DialogView {
                     Layout.preferredWidth: 400
                     verticalAlignment: Text.AlignTop
                     wrapMode: Text.Wrap
-                    text: "<h1>chiaki-ng</h1> by Street Pea, version %1
-                        <h2>Fork of Chiaki</h2> by Florian Markl at version 2.1.1
-
-                        <p>This program is free software: you can redistribute it and/or modify
-                        it under the terms of the GNU Affero General Public License version 3
-                        as published by the Free Software Foundation.</p>
-
-                        <p>This program is distributed in the hope that it will be useful,
-                        but WITHOUT ANY WARRANTY; without even the implied warranty of
-                        MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-                        GNU General Public License for more details.</p>".arg(Qt.application.version)
+                    onLinkActivated: (link) => Qt.openUrlExternally(link)
+                    text: "<h2>chiaki-ng %1</h2>
+                        <p>By Street Pea and contributors, based on Chiaki 2.1.1 by Florian Markl and contributors.</p>
+                        <p><b>Unofficial fork by ruhui12621-hub</b><br/>
+                        Modified 2026-12-18 · <a href='https://github.com/ruhui12621-hub/chiaki-ng'>Source and changes</a></p>
+                        <p>You may redistribute and modify this program under the GNU Affero General Public License
+                        version 3 as published by the Free Software Foundation, with additional permission for OpenSSL.</p>
+                        <p>Provided WITHOUT ANY WARRANTY, including merchantability or fitness for a particular purpose.</p>
+                        <p><a href='https://github.com/ruhui12621-hub/chiaki-ng/blob/main/COPYING'>License</a> ·
+                        <a href='https://github.com/ruhui12621-hub/chiaki-ng/releases/tag/latest'>Windows source archives</a></p>".arg(Qt.application.version)
                 }
             }
         }

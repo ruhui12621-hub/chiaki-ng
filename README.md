@@ -45,6 +45,14 @@ The [detector](gui/include/xboxhaptics.h) looks for a repeating pattern in the [
 | Windows display | During streaming, button presses, held controls, touchpad input and significant stick or trigger movement reset the display idle timer. Sensor reports and small axis fluctuations are ignored. Normal idle timing resumes when input stops. |
 | Windows builds | Pushes to `main` trigger the [MSYS2 UCRT64 build](.github/workflows/build-msys2.yml). The [release workflow](.github/workflows/publish-windows.yml) checks the ZIP and Qt import path, then updates the rolling `latest` release with the portable ZIP. |
 
+## License and source
+
+This is an **unofficial fork** maintained by [ruhui12621-hub](https://github.com/ruhui12621-hub). It builds on [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng) by Street Pea and contributors, based on Chiaki by Florian Markl and contributors. See [dated changes](MODIFICATIONS.txt). Neither the upstream maintainers nor Sony Interactive Entertainment endorse this build.
+
+The program and this fork's modifications are distributed under the **GNU Affero General Public License, version 3 only**, with the additional OpenSSL permission in [COPYING](COPYING). The software comes without warranty. Bundled libraries retain their own licenses.
+
+The [Windows release](https://github.com/ruhui12621-hub/chiaki-ng/releases/tag/latest) pairs the portable ZIP with a source ZIP identified by the build commit. Use the link in `SOURCE.txt` inside the portable ZIP to find the matching archive. It includes the application, Windows build scripts, submodules used on Windows and dependency sources. See `THIRD-PARTY-NOTICES.txt` and `LICENSES/` for component details, license texts and package source links.
+
 ---
 
 ## Upstream project

@@ -81,7 +81,9 @@ jobs:
 
       - name: Setup ffmpeg
         run: |
-          curl -LO https://github.com/streetpea/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.0-latest-win64-gpl-shared-9.0.zip
+          curl -fL --retry 3 -O https://github.com/streetpea/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.0-latest-win64-gpl-shared-9.0.zip
+          # Only distribute the binary that matches the recorded FFmpeg source revision.
+          echo 'ebf76dbec4e697bd71390c9e448487580020d3854422ed13544992b245b5c249  ffmpeg-n9.0-latest-win64-gpl-shared-9.0.zip' | sha256sum -c -
           unzip ffmpeg-n9.0-latest-win64-gpl-shared-9.0.zip
           cp -a "ffmpeg-n9.0-latest-win64-gpl-shared-9.0/bin/." "$MINGW_PREFIX"/bin
           cp -a "ffmpeg-n9.0-latest-win64-gpl-shared-9.0/include/." "$MINGW_PREFIX"/include
@@ -111,6 +113,10 @@ jobs:
             test -s "chiaki-ng-Win/qml/QtQuick/$module/qmldir"
           done
 
+      - name: Collect license notices and Windows sources
+        run: |
+          python scripts/package-windows-sources.py "$(cygpath -m "$MINGW_PREFIX")" "$(cygpath -m /var/lib/pacman/local)"
+
       - name: Package chiaki-ng
         run: |
           CHIAKI_VERSION_MAJOR="$(grep 'CHIAKI_VERSION_MAJOR' CMakeLists.txt | grep -Eo '[0-9]+')"
@@ -125,5 +131,14 @@ jobs:
         with:
           name: chiaki-ng-win_x64-MSYS2-Release-portable.zip
           path: ${{ env.RELEASE_PACKAGE_PATH }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Windows sources
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-source
+          path: chiaki-ng-windows-source-${{ github.sha }}.zip
+          compression-level: 0
           if-no-files-found: error
           retention-days: 7

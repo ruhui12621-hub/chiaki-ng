@@ -1,0 +1,18 @@
+chiaki-ng | Unofficial modifications by ruhui12621-hub
+
+Upstream: https://github.com/chiaki-ng/chiaki-ng
+Fork: https://github.com/ruhui12621-hub/chiaki-ng
+
+Original work by Florian Markl and Chiaki contributors.
+chiaki-ng by Street Pea and contributors. Original notices remain in the sources.
+
+2026-12-16  Added optional left/right haptic sample handling for Remote Play.
+2026-12-17  Updated single-sided detection and alignment after silence.
+            Changed initial scaling and local PS5 1080p bitrate defaults.
+2026-12-18  Updated Windows display idle handling, Qt deployment, Windows
+            builds and publishing. Renamed the haptics option, documented
+            the changes and added license notices and source packaging.
+
+This modified program is distributed under the GNU Affero General Public
+License version 3 only with the additional OpenSSL permission in COPYING.
+No warranty is provided. Third-party components retain their own terms.
