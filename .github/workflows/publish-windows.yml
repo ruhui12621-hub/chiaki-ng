@@ -29,7 +29,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       # Resolve the newest successful build even for retries and out-of-order completions.
-      - name: Download and check both packages
+      - name: Download and check the portable ZIP
         shell: bash
         run: |
           set -euo pipefail
@@ -40,11 +40,8 @@ jobs:
           echo "Build $id at $sha"
           base=chiaki-ng-win_x64-MSYS2-Release
           gh run download "$id" -n "$base-portable.zip" -D portable
-          gh run download "$id" -n "$base-installer.exe" -D installer
           mv portable/*-"$sha".zip "$base-portable.zip"
-          mv installer/chiaki-ng-windows-installer.exe "$base-installer.exe"
           unzip -tq "$base-portable.zip"
-          [[ "$(head -c 2 "$base-installer.exe")" == MZ ]]
           echo "SHA=$sha" >> "$GITHUB_ENV"
           echo "BUILD_ID=$id" >> "$GITHUB_ENV"
 
@@ -53,13 +50,13 @@ jobs:
         run: |
           set -euo pipefail
           title="chiaki-ng Windows x64 (latest)"
-          notes="Windows x64 · [Build $BUILD_ID](https://github.com/$GH_REPO/actions/runs/$BUILD_ID) · [${SHA:0:7}](https://github.com/$GH_REPO/commit/$SHA)"
-          files=(chiaki-ng-win_x64-MSYS2-Release-portable.zip chiaki-ng-win_x64-MSYS2-Release-installer.exe)
+          notes="Windows x64 路 [Build $BUILD_ID](https://github.com/$GH_REPO/actions/runs/$BUILD_ID) 路 [${SHA:0:7}](https://github.com/$GH_REPO/commit/$SHA)"
+          file=chiaki-ng-win_x64-MSYS2-Release-portable.zip
           if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest "${files[@]}" --clobber
+            gh release upload latest "$file" --clobber
             gh api --method PATCH "repos/$GH_REPO/git/refs/tags/latest" -f sha="$SHA" -F force=true
             gh release edit latest --title "$title" --notes "$notes" --latest
           else
-            gh release create latest "${files[@]}" --target "$SHA" --title "$title" --notes "$notes" --latest
+            gh release create latest "$file" --target "$SHA" --title "$title" --notes "$notes" --latest
           fi
-          sha256sum "${files[@]}" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$file" >> "$GITHUB_STEP_SUMMARY"
