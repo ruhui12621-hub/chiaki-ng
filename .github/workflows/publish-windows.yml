@@ -59,4 +59,10 @@ jobs:
           else
             gh release create latest "$file" --target "$SHA" --title "$title" --notes "$notes" --latest
           fi
+          # Updating a release leaves unrelated assets in place. Remove only the legacy installer.
+          legacy=chiaki-ng-win_x64-MSYS2-Release-installer.exe
+          assets=$(gh release view latest --json assets --jq '.assets[].name')
+          if grep -Fxq "$legacy" <<< "$assets"; then
+            gh release delete-asset latest "$legacy" --yes
+          fi
           sha256sum "$file" >> "$GITHUB_STEP_SUMMARY"
