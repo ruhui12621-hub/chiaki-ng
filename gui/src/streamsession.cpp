@@ -20,6 +20,10 @@
 
 #include <cstring>
 
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
+
 #define SETSU_UPDATE_INTERVAL_MS 4
 #define STEAMDECK_UPDATE_INTERVAL_MS 4
 #define STEAMDECK_HAPTIC_INTERVAL_MS 10 // check every interval
@@ -590,6 +594,13 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 	chiaki_session_set_event_cb(&session, EventCb, this);
 
 #if CHIAKI_GUI_ENABLE_SDL_GAMECONTROLLER
+#ifdef Q_OS_WIN
+	connect(ControllerManager::GetInstance(), &ControllerManager::ControllerMoved, this, [this] {
+		// A one-shot reset lets Windows resume normal idle timing after play.
+		if(connected && !input_block)
+			SetThreadExecutionState(ES_DISPLAY_REQUIRED);
+	});
+#endif
 	connect(ControllerManager::GetInstance(), &ControllerManager::AvailableControllersUpdated, this, &StreamSession::UpdateGamepads);
 	connect(ControllerManager::GetInstance(), &ControllerManager::AudioOutputDeviceAdded, this, [this](const QString &name) {
 		// haptics_resampler_buf is only allocated when DualSense features are on

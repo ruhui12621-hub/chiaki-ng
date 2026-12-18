@@ -177,8 +177,65 @@ void ControllerManager::SetAllowJoystickBackgroundEvents(bool enabled)
 	this->joystick_allow_background_events = enabled;
 }
 
+#if defined(Q_OS_WIN) && defined(CHIAKI_GUI_ENABLE_SDL_GAMECONTROLLER)
+static bool IsActiveAxis(SDL_GameControllerAxis axis, int value)
+{
+	// Ignore stick drift and trigger noise without changing gameplay input.
+	if(axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT || axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT)
+		return value > 2048;
+	return value > 6000 || value < -6000;
+}
+
+static bool HasHeldInput(SDL_GameController *pad)
+{
+	if(!pad || !SDL_GameControllerGetAttached(pad))
+		return false;
+	for(int i = 0; i < SDL_CONTROLLER_BUTTON_MAX; ++i)
+		if(SDL_GameControllerGetButton(pad, static_cast<SDL_GameControllerButton>(i)))
+			return true;
+	for(int i = 0; i < SDL_CONTROLLER_AXIS_MAX; ++i)
+	{
+		auto axis = static_cast<SDL_GameControllerAxis>(i);
+		if(IsActiveAxis(axis, SDL_GameControllerGetAxis(pad, axis)))
+			return true;
+	}
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+	for(int i = 0; i < SDL_GameControllerGetNumTouchpads(pad); ++i)
+	{
+		for(int j = 0; j < SDL_GameControllerGetNumTouchpadFingers(pad, i); ++j)
+		{
+			Uint8 down = 0;
+			if(SDL_GameControllerGetTouchpadFinger(pad, i, j, &down, nullptr, nullptr, nullptr) == 0 && down)
+				return true;
+		}
+	}
+#endif
+	return false;
+}
+#endif
+
 void ControllerManager::CheckMoved()
 {
+#if defined(Q_OS_WIN) && defined(CHIAKI_GUI_ENABLE_SDL_GAMECONTROLLER)
+	if(!receivers(SIGNAL(ControllerMoved())) || (!joystick_allow_background_events && !is_app_active))
+	{
+		moved = false;
+		return;
+	}
+	// Held controls may stop producing events. Query SDL directly because
+	// releases can be filtered out while the window is in the background.
+	if(!moved)
+	{
+		for(auto pad : open_controllers)
+		{
+			if(HasHeldInput(pad->GetController()))
+			{
+				moved = true;
+				break;
+			}
+		}
+	}
+#endif
 	if(this->moved)
 	{
 		this->moved = false;
@@ -333,6 +390,17 @@ void ControllerManager::ControllerEvent(SDL_Event event)
 		open_controllers[device_id]->StartUpdatingMapping();
 		creating_controller_mapping = false;
 	}
+#ifdef Q_OS_WIN
+	// Remember short taps between checks, but never count sensor reports.
+	if(event.type == SDL_CONTROLLERBUTTONDOWN || event.type == SDL_CONTROLLERBUTTONUP
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+		|| event.type == SDL_CONTROLLERTOUCHPADDOWN || event.type == SDL_CONTROLLERTOUCHPADMOTION
+		|| event.type == SDL_CONTROLLERTOUCHPADUP
+#endif
+		|| (event.type == SDL_CONTROLLERAXISMOTION
+			&& IsActiveAxis(static_cast<SDL_GameControllerAxis>(event.caxis.axis), event.caxis.value)))
+		moved = true;
+#endif
 	open_controllers[device_id]->UpdateState(event);
 }
 #endif
@@ -496,7 +564,9 @@ void Controller::UpdateState(SDL_Event event)
 
 	}
 	emit StateChanged();
+#ifndef Q_OS_WIN
 	manager->moved = true;
+#endif
 }
 
 inline bool Controller::HandleButtonEvent(SDL_ControllerButtonEvent event) {
