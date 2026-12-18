@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           title="chiaki-ng Windows x64 (latest)"
-          notes="Windows x64 路 [Build $BUILD_ID](https://github.com/$GH_REPO/actions/runs/$BUILD_ID) 路 [${SHA:0:7}](https://github.com/$GH_REPO/commit/$SHA)"
+          notes="Windows x64 · [Build $BUILD_ID](https://github.com/$GH_REPO/actions/runs/$BUILD_ID) · [${SHA:0:7}](https://github.com/$GH_REPO/commit/$SHA)"
           file=chiaki-ng-win_x64-MSYS2-Release-portable.zip
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest "$file" --clobber
