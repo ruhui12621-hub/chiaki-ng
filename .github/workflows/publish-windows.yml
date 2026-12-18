@@ -54,7 +54,10 @@ jobs:
           file=chiaki-ng-win_x64-MSYS2-Release-portable.zip
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest "$file" --clobber
-            gh api --method PATCH "repos/$GH_REPO/git/refs/tags/latest" -f sha="$SHA" -F force=true
+            current=$(gh api "repos/$GH_REPO/git/ref/tags/latest" --jq .object.sha)
+            if [[ "$current" != "$SHA" ]]; then
+              gh api --method PATCH "repos/$GH_REPO/git/refs/tags/latest" -f sha="$SHA" -F force=true
+            fi
             gh release edit latest --title "$title" --notes "$notes" --latest
           else
             gh release create latest "$file" --target "$SHA" --title "$title" --notes "$notes" --latest
