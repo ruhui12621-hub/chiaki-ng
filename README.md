@@ -2,7 +2,7 @@
 
 This fork of [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng) adds an optional fix for uneven left/right PS5 haptics, changes the video defaults and keeps the Windows display awake during controller use.
 
-**[Download the latest Windows x64 portable ZIP](https://github.com/ruhui12621-hub/chiaki-ng/releases/download/latest/chiaki-ng-win_x64-MSYS2-Release-portable.zip)** · [Release and build details](https://github.com/ruhui12621-hub/chiaki-ng/releases/tag/latest)
+**[Download the latest Windows x64 portable ZIP](https://github.com/ruhui12621-hub/chiaki-ng/releases/download/latest/chiaki-ng-Windows-x64.zip)** · [Release and build details](https://github.com/ruhui12621-hub/chiaki-ng/releases/tag/latest)
 
 Extract the entire ZIP and run `chiaki-ng-Win/chiaki.exe`. Keep the DLLs, `qml` folder and `qt.conf` alongside the executable. The upstream downloads further down this page do not include these changes.
 
@@ -51,7 +51,9 @@ This is an **unofficial fork** maintained by [ruhui12621-hub](https://github.com
 
 The program and this fork's modifications are distributed under the **GNU Affero General Public License, version 3 only**, with the additional OpenSSL permission in [COPYING](COPYING). The software comes without warranty. Bundled libraries retain their own licenses.
 
-The [Windows release](https://github.com/ruhui12621-hub/chiaki-ng/releases/tag/latest) pairs the portable ZIP with a source ZIP identified by the build commit. Use the link in `SOURCE.txt` inside the portable ZIP to find the matching archive. It includes the application, Windows build scripts, submodules used on Windows and dependency sources. See `THIRD-PARTY-NOTICES.txt` and `LICENSES/` for component details, license texts and package source links.
+The [latest Windows release](https://github.com/ruhui12621-hub/chiaki-ng/releases/tag/latest) pairs `chiaki-ng-Windows-x64.zip` with [chiaki-ng-Windows-Source.zip](https://github.com/ruhui12621-hub/chiaki-ng/releases/download/latest/chiaki-ng-Windows-Source.zip). The two generic GitHub source downloads only contain the tagged repository snapshot.
+
+For an older build, follow the link in `SOURCE.txt` inside its portable ZIP. If it points to a file that has moved from `latest`, find the same filename in the [Windows source archive](https://github.com/ruhui12621-hub/chiaki-ng/releases/tag/windows-source-archive). Each Windows source ZIP includes the application, Windows build scripts, submodules used on Windows and dependency sources. See `THIRD-PARTY-NOTICES.txt` and `LICENSES/` for component details, license texts and package source links.
 
 ---
 

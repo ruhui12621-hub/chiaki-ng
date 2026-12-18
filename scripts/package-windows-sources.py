@@ -176,10 +176,12 @@ def main():
         if not (LICENSES / name).is_dir():
             raise RuntimeError("Missing licenses for " + name)
 
-    archive = f"chiaki-ng-windows-source-{sha}.zip"
+    # A rebuild of the same commit can resolve different dependency versions.
+    build = os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
+    archive = f"chiaki-ng-windows-source-{sha}-{build}.zip"
     write(DIST / "SOURCE.txt", f"""Unofficial Windows build by ruhui12621-hub
 Commit: {REPO}/tree/{sha}
-Source archive: {REPO}/releases/download/latest/{archive}
+Source archive: {REPO}/releases/download/windows-source-archive/{archive}
 License: see COPYING, including the additional OpenSSL permission.
 Changes: see MODIFICATIONS.txt. Third-party terms: see THIRD-PARTY-NOTICES.txt.
 

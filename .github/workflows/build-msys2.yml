@@ -138,7 +138,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: windows-source
-          path: chiaki-ng-windows-source-${{ github.sha }}.zip
+          path: chiaki-ng-windows-source-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}.zip
           compression-level: 0
           if-no-files-found: error
           retention-days: 7

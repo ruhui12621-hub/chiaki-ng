@@ -42,7 +42,10 @@ jobs:
           gh run download "$id" -n "$base-portable.zip" -D portable
           mv portable/*-"$sha".zip "$base-portable.zip"
           gh run download "$id" -n windows-source -D source
-          src="chiaki-ng-windows-source-$sha.zip"
+          files=(source/chiaki-ng-windows-source-"$sha"-"$id"-*.zip)
+          [[ ${#files[@]} == 1 && -f ${files[0]} ]]
+          src=${files[0]##*/}
+          [[ "$src" =~ ^chiaki-ng-windows-source-${sha}-${id}-[0-9]+\.zip$ ]]
           mv "source/$src" .
           unzip -tq "$src"
           unzip -tq "$base-portable.zip"
@@ -56,38 +59,99 @@ jobs:
           unzip -p "$src" MSYS2-packages.txt | grep -oE '[^/ ]+\.src\.tar\.zst$' | sort -u > expected-sources
           unzip -Z1 "$src" | grep -E '\.src\.tar\.zst$' | sort -u > packaged-sources
           diff -u expected-sources packaged-sources
-          unzip -p "$base-portable.zip" chiaki-ng-Win/SOURCE.txt | grep -F "$src"
+          unzip -p "$base-portable.zip" chiaki-ng-Win/SOURCE.txt | grep -Fx "Source archive: https://github.com/$GH_REPO/releases/download/windows-source-archive/$src"
           echo "SOURCE_ZIP=$src" >> "$GITHUB_ENV"
           unzip -p "$base-portable.zip" chiaki-ng-Win/qt.conf | tr -d '\r' | grep -Fx 'QmlImports=qml'
           echo "SHA=$sha" >> "$GITHUB_ENV"
           echo "BUILD_ID=$id" >> "$GITHUB_ENV"
 
-      - name: Publish rolling latest release
+      - name: Archive sources and publish the Windows pair
         shell: bash
         run: |
           set -euo pipefail
-          title="chiaki-ng Windows x64 (latest)"
-          notes="Unofficial fork by ruhui12621-hub · Windows x64 · [Build $BUILD_ID](https://github.com/$GH_REPO/actions/runs/$BUILD_ID) · [${SHA:0:7}](https://github.com/$GH_REPO/commit/$SHA)
+          archive=windows-source-archive
+          web="https://github.com/$GH_REPO"
+          binary=chiaki-ng-Windows-x64.zip
+          source=chiaki-ng-Windows-Source.zip
+          legacy=chiaki-ng-win_x64-MSYS2-Release-portable.zip
+          mv "$legacy" "$binary"
 
-          [Download matching source ZIP](https://github.com/$GH_REPO/releases/download/latest/$SOURCE_ZIP) · [Dated modifications](https://github.com/$GH_REPO/blob/$SHA/MODIFICATIONS.txt)
-          [GNU AGPL v3 with OpenSSL permission](https://github.com/$GH_REPO/blob/$SHA/COPYING). No warranty. See THIRD-PARTY-NOTICES.txt in the portable ZIP for dependency licenses and sources."
-          file=chiaki-ng-win_x64-MSYS2-Release-portable.zip
+          # Read paginated asset metadata so a growing archive remains searchable.
+          assets() {
+            local id
+            id=$(gh api "repos/$GH_REPO/releases/tags/$1" --jq .id)
+            gh api --paginate "repos/$GH_REPO/releases/$id/assets?per_page=100" \
+              --jq '.[] | [.name,.digest] | @tsv'
+          }
+          digest() {
+            sha256sum "$1" | awk '{print "sha256:" $1}'
+          }
+          verify() {
+            local expected
+            expected=$(digest "$2")
+            grep -Fxq "$(printf '%s\t%s' "$2" "$expected")" "$1"
+          }
+          archive_source() {
+            local file=$1
+            if ! cut -f1 archived.tsv | grep -Fx "$file" >/dev/null; then
+              gh release upload "$archive" "$file"
+              assets "$archive" > archived.tsv
+            fi
+            # Never overwrite a historic asset, even on a workflow retry.
+            verify archived.tsv "$file"
+          }
+
+          if ! gh release view "$archive" >/dev/null 2>&1; then
+            gh release create "$archive" --target "$SHA" --latest=false \
+              --title "Windows source archive" \
+              --notes "Windows build sources by commit and build ID. Match the filename in SOURCE.txt. For the current application, see the [latest Windows release]($web/releases/tag/latest)."
+          fi
+          assets "$archive" > archived.tsv
+          archive_source "$SOURCE_ZIP"
+
+          # Migrate only the original SHA-named source ZIPs. Verify both copies
+          # against the local file before removing any asset from latest.
+          touch migrated.txt
           if gh release view latest >/dev/null 2>&1; then
-            # Publish matching sources before replacing the executable. Keep previous source links valid.
-            gh release upload latest "$SOURCE_ZIP" --clobber
-            gh release upload latest "$file" --clobber
+            assets latest > previous.tsv
+            while read -r name; do
+              [[ "$name" =~ ^chiaki-ng-windows-source-[0-9a-f]{40}\.zip$ ]] || continue
+              gh release download latest --pattern "$name"
+              verify previous.tsv "$name"
+              archive_source "$name"
+              echo "$name" >> migrated.txt
+            done < <(cut -f1 previous.tsv)
+          fi
+
+          cp "$SOURCE_ZIP" "$source"
+          title="chiaki-ng Windows x64 (latest)"
+          notes="[Download Windows x64]($web/releases/download/latest/$binary) · [Matching source ZIP]($web/releases/download/latest/$source) · [Source archive]($web/releases/tag/$archive)
+
+          Unofficial fork by ruhui12621-hub · [Build $BUILD_ID]($web/actions/runs/$BUILD_ID) · [${SHA:0:7}]($web/commit/$SHA) · [Dated modifications]($web/blob/$SHA/MODIFICATIONS.txt)
+
+          For previous builds, look up the filename from SOURCE.txt in the source archive. The generic GitHub source downloads omit bundled dependencies.
+
+          [GNU AGPL v3 with OpenSSL permission]($web/blob/$SHA/COPYING). No warranty. See THIRD-PARTY-NOTICES.txt for dependency licenses and sources."
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest "$source" --clobber
+            gh release upload latest "$binary" --clobber
+            assets latest > published.tsv
+            verify published.tsv "$source"
+            verify published.tsv "$binary"
             current=$(gh api "repos/$GH_REPO/git/ref/tags/latest" --jq .object.sha)
             if [[ "$current" != "$SHA" ]]; then
               gh api --method PATCH "repos/$GH_REPO/git/refs/tags/latest" -f sha="$SHA" -F force=true
             fi
             gh release edit latest --title "$title" --notes "$notes" --latest
+            while read -r name; do
+              verify archived.tsv "$name"
+              verify published.tsv "$name"
+              gh release delete-asset latest "$name" --yes
+            done < migrated.txt
+            if cut -f1 published.tsv | grep -Fx "$legacy" >/dev/null; then
+              gh release delete-asset latest "$legacy" --yes
+            fi
           else
-            gh release create latest "$SOURCE_ZIP" "$file" --target "$SHA" --title "$title" --notes "$notes" --latest
+            gh release create latest "$source" "$binary" --target "$SHA" --title "$title" --notes "$notes" --latest
           fi
-          # Updating a release leaves unrelated assets in place. Remove only the legacy installer.
-          legacy=chiaki-ng-win_x64-MSYS2-Release-installer.exe
-          assets=$(gh release view latest --json assets --jq '.assets[].name')
-          if grep -Fxq "$legacy" <<< "$assets"; then
-            gh release delete-asset latest "$legacy" --yes
-          fi
-          sha256sum "$file" "$SOURCE_ZIP" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$binary" "$source" >> "$GITHUB_STEP_SUMMARY"
