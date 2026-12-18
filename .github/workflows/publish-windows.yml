@@ -33,7 +33,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          run=$(gh api "repos/$GH_REPO/actions/workflows/build-msys2.yml/runs?branch=main&event=workflow_dispatch&status=success&per_page=1" \
+          run=$(gh api "repos/$GH_REPO/actions/workflows/build-msys2.yml/runs?branch=main&status=success&per_page=1" \
             --jq '.workflow_runs[0] | select(.head_repository.full_name == .repository.full_name) | [.id,.head_sha] | @tsv')
           read -r id sha <<< "$run"
           [[ "$id" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ ]]
@@ -42,6 +42,7 @@ jobs:
           gh run download "$id" -n "$base-portable.zip" -D portable
           mv portable/*-"$sha".zip "$base-portable.zip"
           unzip -tq "$base-portable.zip"
+          unzip -p "$base-portable.zip" chiaki-ng-Win/qt.conf | tr -d '\r' | grep -Fx 'QmlImports=qml'
           echo "SHA=$sha" >> "$GITHUB_ENV"
           echo "BUILD_ID=$id" >> "$GITHUB_ENV"
 

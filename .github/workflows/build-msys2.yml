@@ -1,6 +1,8 @@
 name: Build chiaki-ng msys2 x86 Windows
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       libplacebo_version:
@@ -75,7 +77,7 @@ jobs:
         run: |
           scripts/build-libplacebo-windows.sh
         env:
-          LIBPLACEBO_VERSION: ${{ github.event.inputs.libplacebo_version }}
+          LIBPLACEBO_VERSION: ${{ inputs.libplacebo_version || '3be579e6c7f6b421d9ac3ab4860edc437c50b3eb' }}
 
       - name: Setup ffmpeg
         run: |
@@ -102,6 +104,12 @@ jobs:
       - name: Deploy chiaki-ng
         run: |
           ./scripts/deploy-windows-msys2.sh chiaki-ng-Win build/gui/chiaki.exe "${{ github.workspace }}/build/third-party/cpp-steam-tools" /mingw64 gui/src/qml
+
+          # Keep QML lookup relative to the executable, including on non-ASCII paths.
+          cp scripts/qt-portable.conf chiaki-ng-Win/qt.conf
+          for module in Controls Controls/Material Layouts; do
+            test -s "chiaki-ng-Win/qml/QtQuick/$module/qmldir"
+          done
 
       - name: Package chiaki-ng
         run: |
