@@ -1,0 +1,35 @@
+name: Notify ChiakiForge
+on:
+  workflow_run:
+    workflows: ["Publish latest Windows x64 build"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify:
+    if: >-
+      github.repository == 'ruhui12621-hub/chiaki-ng' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # No checkout, artifacts, user-supplied parameters or release write access.
+      - name: Request a fresh comparison in ChiakiForge
+        env:
+          GH_TOKEN: ${{ secrets.CHIAKIFORGE_DISPATCH_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::warning::CHIAKIFORGE_DISPATCH_TOKEN missing. ChiakiForge will use its scheduled check."
+            echo "Scheduled sync only. No dispatch sent." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api --method POST repos/ruhui12621-hub/ChiakiForge/actions/workflows/sync.yml/dispatches -f ref=main
+          echo "Requested [ChiakiForge sync](https://github.com/ruhui12621-hub/ChiakiForge/actions/workflows/sync.yml)." >> "$GITHUB_STEP_SUMMARY"
